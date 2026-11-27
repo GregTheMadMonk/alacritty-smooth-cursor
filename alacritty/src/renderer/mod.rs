@@ -436,7 +436,7 @@ impl Renderer {
     /// Start drawing to a framebuffer
     pub fn start_fb(&self) { self.fb_renderer.enable(); }
     /// Draw the framebuffer quad
-    pub fn draw_fb(&self)  { self.fb_renderer.draw(self.rect_renderer.normal_program()); }
+    pub fn draw_fb(&self)  { self.fb_renderer.draw(self.rect_renderer.bg_program()); }
     /// End drawing to a framebuffer
     pub fn end_fb(&self)   { self.fb_renderer.disable(); }
 }
