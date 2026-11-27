@@ -127,12 +127,13 @@ pub struct RenderLine {
 #[repr(u8)]
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]
 pub enum RectKind {
-    Inverting = 0,
-    Normal = 1,
-    Undercurl = 2,
-    DottedUnderline = 3,
-    DashedUnderline = 4,
-    NumKinds = 5,
+    Background = 0,
+    Inverting = 1,
+    Normal = 2,
+    Undercurl = 3,
+    DottedUnderline = 4,
+    DashedUnderline = 5,
+    NumKinds = 6,
 }
 
 impl RenderLine {
@@ -343,6 +344,7 @@ impl RectRenderer {
         let mut vao: GLuint = 0;
         let mut vbo: GLuint = 0;
 
+        let bg_program = RectShaderProgram::new(shader_version, RectKind::Background)?;
         let inverting_program = RectShaderProgram::new(shader_version, RectKind::Inverting)?;
         let rect_program = RectShaderProgram::new(shader_version, RectKind::Normal)?;
         let undercurl_program = RectShaderProgram::new(shader_version, RectKind::Undercurl)?;
@@ -398,12 +400,12 @@ impl RectRenderer {
             gl::BindBuffer(gl::ARRAY_BUFFER, 0);
         }
 
-        let programs = [inverting_program, rect_program, undercurl_program, dotted_program, dashed_program];
+        let programs = [bg_program, inverting_program, rect_program, undercurl_program, dotted_program, dashed_program];
         Ok(Self { vao, vbo, programs, vertices: Default::default() })
     }
 
-    pub fn normal_program(&self) -> GLuint {
-        return self.programs[RectKind::Normal as usize].id()
+    pub fn bg_program(&self) -> GLuint {
+        return self.programs[RectKind::Background as usize].id()
     }
 
     pub fn draw(&mut self, size_info: &SizeInfo, metrics: &Metrics, rects: Vec<RenderRect>, fbtex: GLuint, clear_color: Rgb) {
@@ -423,6 +425,10 @@ impl RectRenderer {
         for rect in &rects {
             Self::add_rect(&mut self.vertices[rect.kind as usize], half_width, half_height, rect);
         }
+
+        let bg_prog = &self.programs[RectKind::Background as usize];
+        unsafe { gl::UseProgram(bg_prog.id()); }
+        bg_prog.update_uniforms(size_info, metrics, clear_color);
 
         unsafe {
             // We iterate in reverse order to draw plain rects at the end, since we want visual
@@ -555,6 +561,7 @@ impl RectShaderProgram {
             RectKind::DottedUnderline => Some("#define DRAW_DOTTED\n"),
             RectKind::DashedUnderline => Some("#define DRAW_DASHED\n"),
             RectKind::Inverting => Some("#define DRAW_INVERTING\n"),
+            RectKind::Background => Some("#define DRAW_BACKGROUND\n"),
             _ => None,
         };
         let program = ShaderProgram::new(shader_version, header, RECT_SHADER_V, RECT_SHADER_F)?;
