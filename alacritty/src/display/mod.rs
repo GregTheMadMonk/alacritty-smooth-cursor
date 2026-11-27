@@ -812,6 +812,7 @@ impl Display {
         }
 
         self.renderer.resize(&self.size_info);
+        self.damage_tracker.frame().mark_fully_damaged();
 
         info!("Padding: {} x {}", self.size_info.padding_x(), self.size_info.padding_y());
         info!("Width: {}, Height: {}", self.size_info.width(), self.size_info.height());
