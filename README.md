@@ -1,3 +1,9 @@
+### ⚠️ Read _ME_!
+
+This branch, in addition to all patches from this repository, includes Sixel and iTerm2 graphics protocols, courtsey of [ayosec/alacritty](https://github.com/ayosec/alacritty). If you enjoy using this branch, please make sure to drop by their __repo__ and give it a <font color=gold>star</font>! Thank you, [@ayosec](https://github.com/ayosec)!
+
+_If [ayosec/alacritty](https://github.com/ayosec/alacritty) got updated and this branch is lagging behind, feel free to open an issue, and I will pull in the changes._
+
 <p align="center">
     <img width="200" alt="Alacritty Logo" src="https://raw.githubusercontent.com/alacritty/alacritty/master/extra/logo/compat/alacritty-term%2Bscanlines.png">
 </p>
